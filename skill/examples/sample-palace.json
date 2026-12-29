@@ -1,0 +1,373 @@
+{
+  "schema_version": "1.0",
+  "title": "OAuth 2.0 & JWT Security: The Velvet Rope Embassy",
+  "subtitle": "A spatial memory palace for authorization flows, cryptographic token verification, and hardened session defense",
+  "domain": "engineering",
+  "target_audience": "Backend, full-stack, and security engineers designing OAuth 2.0 integrations, hardening token verification, or preparing for architecture reviews",
+  "visual_style": "Warm museum-grade architectural gouache and sepia ink illustration inside a grand Art Deco diplomatic embassy with brass fixtures, limestone arches, sealing wax, velvet ropes, and clerestory gallery light",
+  "rooms": [
+    {
+      "id": "room-1",
+      "order": 1,
+      "name": "The Diplomatic Lobby (Authorization Code & PKCE Flow)",
+      "theme_color": "#2A6F7B",
+      "setting_description": "A grand circular Art Deco embassy atrium with polished travertine floors, teal limestone colonnades, brass turnstiles beneath a domed clerestory skylight, and four velvet-roped security checkpoints.",
+      "walk_narrative": "Step across the travertine threshold of the Diplomatic Lobby, where teal marble pillars frame four theatrical checkpoints. Along the left wall, a spinning Four-Bellied Brass Valet Carousel keeps a monocled Duchess, a frantic Bellhop, a glass-shielded Passport Clerk, and a Burly Vault Doorman cleanly separated so the Duchess never surrenders her house keys to an errand runner. Follow the Clerk's folded paper stub as it rockets overhead to the center-left Brass Pneumatic Tube, safely hiding the real gold exchange behind brick walls instead of blasting coins through the reckless cracked Glass Megaphone beside it. That folded ticket drops directly into the center-right Cast-Iron Smoothie Blender Padlock, where blended crimson pomegranate juice seals the turnstile until the rightful guest returns with the original whole fruit halves. Sparks from the unlocked latch jump to the right-wall Twin-Ticket Coat-Check Chameleon, who hisses until both ragged brass halves interlock, pulling open the grand oak doors ahead.",
+      "image_prompt": "Warm architectural gouache and sepia ink editorial cutaway illustration of a grand Art Deco embassy lobby in deep teal limestone and brushed brass under warm clerestory daylight. Left wall: a rotating brass valet podium with four stylized figures (monocled duchess holding a jewelry box, frantic bellhop, clerk behind glass, burly doorman by a velvet rope). Center-left: a gleaming brass pneumatic tube running into a brick wall beside a cracked glass megaphone spilling gold coins onto a balcony. Center-right: a heavy cast-iron blender grinding a striped pomegranate into a crimson glass jar padlocked onto a brass turnstile. Right wall: a velvet-vested chameleon atop a brass stanchion clutching two matching jagged torn brass coat-check halves beside grand oak doors. Rich museum-atlas aesthetic, painterly lighting, warm shadows. Strictly zero text, no words, no letters, no numbers, no labels, no signage, and no watermarks anywhere in the illustration.",
+      "image_path": null,
+      "audio_path": null,
+      "anchors": [
+        {
+          "id": "r1-a1",
+          "order": 1,
+          "x": 18,
+          "y": 52,
+          "zone": "left-wall",
+          "symbol_title": "Four-Bellied Brass Valet Carousel",
+          "symbol_icon": "🛎️",
+          "symbol_visual": "A rotating brass hotel podium chains four sharply distinct figures around a central canopy: a monocled Duchess guarding her jewelry box, a frantic Bellhop waving a clipboard, a stern Passport Clerk behind thick glass, and a Burly Vault Doorman tending a velvet rope.",
+          "concept_term": "OAuth 2.0 Four-Party Role Separation",
+          "concept_detail": "OAuth 2.0 divides delegated access across four distinct roles: the Resource Owner (user granting consent), the Client (application requesting access), the Authorization Server (authenticates the user and mints tokens), and the Resource Server (API enforcing access to protected data). Keeping user authentication exclusively at the Authorization Server ensures third-party Clients never see or handle raw user passwords.",
+          "mnemonic_bridge": "The Duchess (Resource Owner) never hands her private key to the Bellhop (Client); instead, the Passport Clerk (Authorization Server) verifies her consent and issues the Bellhop a narrow visitor pass that only the Vault Doorman (Resource Server) inspects.",
+          "story_link": "The Passport Clerk flicks a folded claim stub across the lobby counter straight into the Brass Pneumatic Tube arcing above the center-left floor.",
+          "recall_cue": "Name the four figures tethered to the brass valet carousel and explain why the Bellhop must never touch the Duchess's private key.",
+          "misconception_trap": {
+            "trap": "Building a custom login form inside the Client app that collects the user's password and posts it directly to the Authorization Server (Resource Owner Password Credentials grant) is a clean OAuth shortcut.",
+            "correction": "OAuth 2.1 removes the Password grant entirely because it breaks role separation, exposes credentials to the Client, and blocks centralized MFA or passkeys. Always send the user to the Authorization Server's trusted origin.",
+            "quiz_question": "A mobile engineering team wants a custom in-app password form that submits the user's email and password directly to the identity provider's token endpoint instead of launching a system browser. What core OAuth security guarantee does this break?",
+            "quiz_options": [
+              "It forces the Resource Server to validate passwords on every API request",
+              "It collapses the boundary between Client and Authorization Server, exposing raw credentials to the Client and bypassing centralized MFA",
+              "It prevents the Client from requesting narrow read-only API scopes",
+              "It disables TLS certificate pinning on mobile devices"
+            ],
+            "correct_index": 1
+          }
+        },
+        {
+          "id": "r1-a2",
+          "order": 2,
+          "x": 40,
+          "y": 28,
+          "zone": "center-left",
+          "symbol_title": "Pneumatic Tube & Glass Megaphone",
+          "symbol_icon": "📯",
+          "symbol_visual": "Overhead, a sealed brass pneumatic tube whisks a tiny folded claim ticket behind a solid brick wall to a hidden vault counter, while beside it a cracked glass megaphone blasts shiny gold coins straight into a crowded public balcony.",
+          "concept_term": "Authorization Code Exchange vs. Implicit Flow",
+          "concept_detail": "The Authorization Code flow delivers only a short-lived, single-use authorization code through the browser redirect, then exchanges it for an access token over a direct back-channel POST request. By contrast, the deprecated Implicit flow returned raw access tokens directly in the URL fragment (#access_token=...), exposing live bearer tokens to browser history, Referer leaks, and rogue extensions.",
+          "mnemonic_bridge": "The sealed pneumatic tube hides the real treasure behind brick walls (front-channel code, back-channel token exchange), whereas the glass megaphone scattering gold coins onto a crowded balcony mirrors the Implicit flow broadcasting live bearer tokens in the browser URL.",
+          "story_link": "Out of the pneumatic tube shoots the crumpled claim ticket, tumbling straight into the roaring Cast-Iron Smoothie Blender Padlock in the center-right aisle.",
+          "recall_cue": "Why does the embassy insist on sending a short-lived claim stub through the sealed pneumatic tube rather than shouting gold coins through the glass megaphone?",
+          "misconception_trap": {
+            "trap": "Single-Page Apps (SPAs) have no backend client secret, so they must still use the Implicit flow (response_type=token) instead of Authorization Code.",
+            "correction": "RFC 9700 and OAuth 2.1 deprecate the Implicit flow for all clients, including SPAs. Public browser apps must use Authorization Code with PKCE so raw access tokens never travel in redirect URLs.",
+            "quiz_question": "During a security audit, you discover a browser SPA initiating OAuth with response_type=token and reading its access token from window.location.hash. What is the recommended architectural fix?",
+            "quiz_options": [
+              "Move the access token from the URL fragment into a query parameter",
+              "Keep response_type=token and clear window.location.hash after 1 second",
+              "Encrypt the URL hash using a client secret bundled into the SPA JavaScript",
+              "Switch to the Authorization Code flow with PKCE (response_type=code) so tokens never appear in browser redirects"
+            ],
+            "correct_index": 3
+          }
+        },
+        {
+          "id": "r1-a3",
+          "order": 3,
+          "x": 64,
+          "y": 58,
+          "zone": "center-right",
+          "symbol_title": "Cast-Iron Smoothie Blender Padlock",
+          "symbol_icon": "🌪️",
+          "symbol_visual": "A heavy cast-iron blender pulverizes a striped pomegranate into un-reconstructible crimson juice and locks the sealed juice jar onto the turnstile; only the guest who returns clutching the matching original fruit halves can snap the padlock open.",
+          "concept_term": "PKCE (Proof Key for Code Exchange)",
+          "concept_detail": "Before redirecting the user, the Client generates a high-entropy random secret (code_verifier) and transmits only its one-way SHA-256 hash (code_challenge with code_challenge_method=S256) in the authorization request. When redeeming the authorization code at the token endpoint, the Client presents the original code_verifier; the server re-hashes it and rejects any eavesdropper who intercepted the code in transit.",
+          "mnemonic_bridge": "Blending a pomegranate into crimson juice (SHA-256 code_challenge) is strictly one-way: a thief who intercepts the redirect stub and sees the juice jar still cannot un-blend it back into the original fruit (code_verifier) required to claim the token.",
+          "story_link": "Sparks from the snapping iron padlock arc across the marble toward the Twin-Ticket Coat-Check Chameleon perched along the right wall.",
+          "recall_cue": "How does locking a jar of one-way blended crimson juice onto the turnstile defeat an attacker who intercepts the redirect stub?",
+          "misconception_trap": {
+            "trap": "PKCE is only relevant for mobile apps and SPAs, and setting code_challenge_method=plain provides roughly equivalent security to S256.",
+            "correction": "OAuth 2.1 mandates PKCE for both public and confidential clients to stop authorization code injection. Using plain sends the verifier in cleartext in the redirect URL, eliminating one-way protection—always require S256.",
+            "quiz_question": "A malicious app on a user's phone intercepts an OAuth authorization code via a conflicting custom URI scheme. Why does PKCE with S256 stop the attacker from exchanging that code for tokens?",
+            "quiz_options": [
+              "The token endpoint demands the original high-entropy code_verifier whose SHA-256 hash matches the initial code_challenge, which the attacker never observed",
+              "PKCE encrypts the redirect URI with the Authorization Server's private RSA key",
+              "PKCE binds the authorization code to the device's hardware MAC address",
+              "PKCE forces the Authorization Server to prompt the user for a second password at the token endpoint"
+            ],
+            "correct_index": 0
+          }
+        },
+        {
+          "id": "r1-a4",
+          "order": 4,
+          "x": 82,
+          "y": 34,
+          "zone": "right-wall",
+          "symbol_title": "Twin-Ticket Coat-Check Chameleon",
+          "symbol_icon": "🦎",
+          "symbol_visual": "Perched on a velvet stanchion by the exit doors, a velvet-vested chameleon clutches a brass coat-check ticket torn jaggedly in two: one half stays pinned inside the guest's coat pocket while the twin half makes the round trip, and the chameleon hisses if the serrated edges fail to interlock.",
+          "concept_term": "State Parameter CSRF Binding",
+          "concept_detail": "The Client generates an unguessable, per-session cryptographic nonce in the state parameter, binds it to the initiating browser session (typically via an HttpOnly cookie), and checks exact equality upon callback. Without strict session-bound state verification, an attacker can lure a victim to a callback link carrying the attacker's authorization code, silently logging the victim into the attacker's account (Login CSRF).",
+          "mnemonic_bridge": "Just as the chameleon rejects any coat-check stub whose jagged tear does not interlock with the half chained inside the visitor's own pocket, strict state validation proves the callback belongs to the exact browser that began the handshake.",
+          "story_link": "When the two jagged brass halves snap flush, the chameleon tugs a bronze lever and swings open the oak doors into the Wax-Seal Mint.",
+          "recall_cue": "What attack succeeds if the velvet-vested chameleon accepts an incoming coat-check ticket without matching its jagged tear to the half inside the visitor's pocket?",
+          "misconception_trap": {
+            "trap": "Placing a plain return URL like state=/settings inside the state parameter without a session-bound random nonce prevents OAuth CSRF.",
+            "correction": "A predictable path like /settings is trivial for an attacker to copy into a forged callback URL. State must carry or map to a high-entropy, per-browser-session secret validated strictly on callback.",
+            "quiz_question": "A web app sets state=/account/billing so users return to billing after OAuth login, but stores no random nonce in the user's session for callback verification. Which attack remains possible?",
+            "quiz_options": [
+              "Extracting the Authorization Server's private signing key from the callback URL",
+              "Bypassing HTTPS certificate validation on the token endpoint",
+              "Login CSRF, where an attacker tricks a victim into visiting a callback link with the attacker's authorization code and hijacks their logged-in account context",
+              "Reading HttpOnly cookies from third-party browser tabs"
+            ],
+            "correct_index": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "room-2",
+      "order": 2,
+      "name": "The Wax-Seal Mint (JWT Structure & Verification)",
+      "theme_color": "#8C3B2B",
+      "setting_description": "A warm terracotta-walled heraldic mint lit by an arched brass skylight, containing a crystal postcard press on the left, a balanced ceiling signet chandelier, a counterfeit butter-stamp trap in the foreground, and a ticking brass sandglass gate on the right.",
+      "walk_narrative": "Pass through the oak archway into the warm terracotta glow of the Wax-Seal Mint, where every pass is forged and inspected. On the left wall rests a Three-Pane Transparent Glass Postcard hinged by two brass rivets: its crimson wax thumbprint stops tampering, yet any passerby can peer straight through the clear glass middle pane to read every inked note in plaintext. Glancing upward to the ceiling, a balanced scale pits a lone caged gold signet ring surrounded by free crystal magnifying glasses against a noisy pile of fifty shared tin keys that let any compromised guard mint counterfeit passes. One stray tin key drops to the foreground Chalk-Stamped Rubber Counterfeit Press, where a blindfolded inspector obeys forged envelope instructions and accepts blank chalk smudges or butter-stamped glass. Recoiling from the hoax, the inspector bumps the right-wall Three-Dial Brass Sandglass Gate, which opens into the vault only when fresh sand, the furnace crest, and this doorway's exact room key align.",
+      "image_prompt": "Warm architectural gouache and sepia ink editorial illustration of a grand terracotta-walled heraldic printing chamber with brass skylights and arched stone alcoves. Left wall: an oak press holding a three-section transparent crystal postcard joined by two brass hinges with a crimson wax seal on the final pane. Ceiling: a dramatic brass chandelier balance scale holding a heavy gold signet ring locked in a tiny iron cage with crystal magnifying glasses on one pan, and a tangled heap of identical tin keys on the opposite pan. Foreground floor: an ornate counterfeit rubber stamp press beside a smear of white chalk and a stick of butter pressed with a glass lens. Right wall: a towering brass hourglass mounted beside a vaulted archway with three interlocking mechanical brass dial tumblers. Rich warm editorial gallery lighting, zero clutter. Strictly zero text, no words, no letters, no numbers, no labels, no signage, and no watermarks anywhere in the illustration.",
+      "image_path": null,
+      "audio_path": null,
+      "anchors": [
+        {
+          "id": "r2-a1",
+          "order": 1,
+          "x": 20,
+          "y": 62,
+          "zone": "left-wall",
+          "symbol_title": "Three-Pane Transparent Glass Postcard",
+          "symbol_icon": "🪟",
+          "symbol_visual": "Resting on an oak bench, a three-panel crystal postcard is joined by two brass rivets: the first pane bears an embossed tool mark, the middle clear pane displays bright ink notes legible from every angle, and the third pane holds a hardened crimson wax seal binding the hinges.",
+          "concept_term": "JWT Base64URL Transparency (Signed, Not Encrypted)",
+          "concept_detail": "A standard JWS JSON Web Token joins three Base64URL-encoded parts with dots: Header (metadata), Payload (claims), and Signature (cryptographic proof over Header and Payload). Base64URL is purely an encoding rather than encryption, so anyone possessing the token can decode every claim without any key; the signature proves integrity and origin, never secrecy.",
+          "mnemonic_bridge": "The hardened crimson wax seal stops anyone from forging or altering the card, yet the middle pane remains crystal-clear glass—never place passwords, API secrets, or sensitive PII inside a plain signed JWS payload.",
+          "story_link": "A beam of skylight refracts through the crystal postcard straight up onto the balanced brass pans of the ceiling Signet Chandelier.",
+          "recall_cue": "Why can every bystander read the middle panel of the glass postcard even while its crimson wax thumbprint remains unbroken?",
+          "misconception_trap": {
+            "trap": "Because a serialized JWT looks like scrambled gibberish (eyJhbGci...), its payload is encrypted and safe for embedding confidential secrets or user SSNs.",
+            "correction": "Base64URL decodes trivially in one line with zero keys. A JWS guarantees tamper-resistance only; keep sensitive data out of tokens or use JWE (JSON Web Encryption) when confidentiality is required.",
+            "quiz_question": "An engineer puts a customer's internal database key inside a standard RS256 JWT payload so downstream services can skip a lookup call. What is the immediate security flaw?",
+            "quiz_options": [
+              "RS256 signatures cannot sign payloads containing punctuation",
+              "HTTP proxies automatically strip custom claims from Base64URL strings",
+              "Anyone holding the token—browsers, logs, or intermediaries—can trivially Base64URL-decode the payload in plaintext without needing any key",
+              "The signing server must share its private RSA key with the browser to decode the payload"
+            ],
+            "correct_index": 2
+          }
+        },
+        {
+          "id": "r2-a2",
+          "order": 2,
+          "x": 48,
+          "y": 22,
+          "zone": "ceiling",
+          "symbol_title": "Caged Signet vs Tin Keyring",
+          "symbol_icon": "🔏",
+          "symbol_visual": "Suspended from the coffered ceiling like a scale, the left pan locks a single heavy gold signet ring inside an iron cage while free crystal magnifying glasses dangle below to inspect its seals; the right pan overflows with fifty identical tin keys that can both inspect and stamp fresh wax.",
+          "concept_term": "Asymmetric (RS256/ES256) vs. Symmetric (HS256) Signing",
+          "concept_detail": "Symmetric HS256 uses one shared secret for both minting and validating tokens, so compromising any single verifying microservice grants full token-forgery power across the fleet. Asymmetric algorithms (ES256, RS256, EdDSA) isolate the private signing key inside the Authorization Server while publishing read-only public verification keys through a JWKS endpoint.",
+          "mnemonic_bridge": "Giving every guard a crystal magnifying glass (public JWKS key) lets services verify wax seals while only the caged master signet (private key) can mint them—whereas a single stolen tin key (HS256 secret) lets an intruder stamp unlimited admin passes.",
+          "story_link": "A loose tin key tumbles from the overloaded right pan and clangs onto the Chalk-Stamped Rubber Counterfeit Press in the foreground.",
+          "recall_cue": "Why does handing fifty guards identical tin keys create a blast-radius danger that crystal magnifying glasses completely eliminate?",
+          "misconception_trap": {
+            "trap": "Sharing a single strong HS256 secret across twenty backend microservices is just as secure as asymmetric RS256/ES256 with JWKS.",
+            "correction": "With HS256, every verifier holds minting capability and secret rotation requires coordinated redeployment. Asymmetric keys contain signing authority strictly within the issuer so a breached verifier cannot mint forged tokens.",
+            "quiz_question": "Fifteen microservices validate JWTs issued by a central Auth Service. One reporting microservice suffers an environment-variable leak. Which signing architecture prevents the attacker from forging valid admin JWTs?",
+            "quiz_options": [
+              "ES256 or RS256 where only the Auth Service holds the private key and microservices validate using the public JWKS",
+              "HS256 using a 512-bit shared secret across all fifteen services",
+              "HS256 combined with Base64URL padding enforcement",
+              "Unsigned tokens verified only over internal private subnets"
+            ],
+            "correct_index": 0
+          }
+        },
+        {
+          "id": "r2-a3",
+          "order": 3,
+          "x": 56,
+          "y": 70,
+          "zone": "foreground",
+          "symbol_title": "Chalk-Stamped Rubber Counterfeit Press",
+          "symbol_icon": "🎭",
+          "symbol_visual": "Bolted to the foreground stone tiles, a brass forgery press wears a theatrical mask: a trickster scrapes away the crimson wax to leave a blank white chalk smudge, or mashes the public crystal magnifying glass into soft butter as if it were a secret tin stamp while a blindfolded inspector obeys whatever instructions the forged card whispers.",
+          "concept_term": "Algorithm Confusion & alg:none Prevention",
+          "concept_detail": "The JWT header is attacker-controlled untrusted input before verification completes. Trusting its alg claim blindly allows attackers either to set alg to 'none' (bypassing signature checks in permissive libraries) or to flip an RS256 token to HS256 so a naive verifier treats the publicly known RSA public key bytes as an HMAC shared secret. Always enforce an explicit server-side allowlist of permitted algorithms and never mix symmetric and asymmetric keys.",
+          "mnemonic_bridge": "Obeying the forged envelope's own instructions lets a crook slip past with blank chalk (alg:none) or public-glass-in-butter (RS256-to-HS256 key confusion); bolt the allowed stamp rules to the verifier's wall instead.",
+          "story_link": "Startled by the greasy butter stamp, the inspector stumbles backward against the Three-Dial Brass Sandglass Gate along the right wall.",
+          "recall_cue": "Which two forgery stunts trick the blindfolded inspector when he lets the untrusted envelope dictate how its own seal should be checked?",
+          "misconception_trap": {
+            "trap": "Calling a library's verify(token, publicKey) without specifying an explicit algorithms allowlist is safe because signature verification is enabled.",
+            "correction": "Legacy or permissive verifiers that dispatch purely on header.alg can reinterpret publicKey bytes as an HMAC secret when given an attacker-crafted HS256 header. Always pass an explicit, narrow algorithms allowlist (e.g., ['ES256']) matching the key type.",
+            "quiz_question": "An API validates tokens via verify(token, rsaPublicKeyPem) without restricting allowed algorithms. An attacker downloads rsaPublicKeyPem, modifies role to admin, changes header alg to HS256, and signs with HMAC-SHA256 using the PEM string as the secret. Why can this bypass verification, and what fixes it?",
+            "quiz_options": [
+              "RSA keys leak during Base64URL encoding; switch to 4096-bit keys",
+              "HMAC ignores payload whitespace; strip spaces from JSON claims",
+              "The token lacks a jti nonce; add a random UUID to every payload",
+              "The verifier trusts the untrusted header's alg and reuses public key bytes as an HMAC secret; fix by enforcing an explicit asymmetric algorithms allowlist"
+            ],
+            "correct_index": 3
+          }
+        },
+        {
+          "id": "r2-a4",
+          "order": 4,
+          "x": 82,
+          "y": 42,
+          "zone": "right-wall",
+          "symbol_title": "Three-Dial Brass Sandglass Gate",
+          "symbol_icon": "⏳",
+          "symbol_visual": "Beside the eastern archway, an ornate five-minute brass hourglass only retracts its deadbolt when three mechanical dials align at once: fresh sand still trickling through the neck, the authentic mint furnace crest, and a brass room-number key matching this exact doorway.",
+          "concept_term": "Strict JWT Claim Validation (exp, iss, aud)",
+          "concept_detail": "Cryptographic signature verification proves who minted the token, not that it is still fresh or meant for your service. Resource Servers must keep access-token lifetimes short (typically 5–15 minutes) and enforce exp (with tight clock skew), verify iss matches the expected Authorization Server, and assert aud includes this specific API identifier to prevent cross-service confused-deputy replay.",
+          "mnemonic_bridge": "Falling sand checks freshness (exp), the furnace crest verifies the issuer (iss), and the doorway room-number key verifies the intended recipient (aud)—skipping any single dial lets stale or wrong-API passes stroll straight into the vault.",
+          "story_link": "With all three brass dials clicked into alignment, the hourglass slides back the eastern deadbolt, opening the cool malachite passage into the Velvet Vault.",
+          "recall_cue": "Beyond an intact wax signature, what three mechanical dials on the five-minute sandglass gate must align before the deadbolt retracts?",
+          "misconception_trap": {
+            "trap": "Once the JWT signature verifies against our central Identity Provider's JWKS, checking the aud claim is unnecessary overhead.",
+            "correction": "When one Identity Provider issues tokens for multiple APIs (such as Photos API and Billing API) under shared signing keys, omitting aud validation lets an attacker replay a low-trust Photos token directly against Billing API.",
+            "quiz_question": "One Identity Provider mints RS256 tokens for both api.media.example and api.payroll.example using the same signing key. Payroll API verifies the signature, exp, and iss, but skips aud. What vulnerability is introduced?",
+            "quiz_options": [
+              "Expired payroll tokens remain valid indefinitely after logout",
+              "Cross-service token confusion: a validly signed token minted solely for the Media API is accepted by the Payroll API",
+              "Attackers can extract the private RSA key from the iss claim",
+              "Browsers will refuse to attach the token over CORS requests"
+            ],
+            "correct_index": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "room-3",
+      "order": 3,
+      "name": "The Velvet Vault (Refresh Tokens, Storage & Revocation)",
+      "theme_color": "#3D5A47",
+      "setting_description": "A hushed malachite-tiled treasury vault framed by brushed brass safe-deposit alcoves, heavy velvet drapery, a foreground ticket guillotine wired to an alarm bell, a wall of gated apothecary drawers, and a crimson exit pedestal.",
+      "walk_narrative": "Descend into the quiet malachite masonry of the Velvet Vault, where long-lived credentials survive or perish. On the left wall, an open Glass Fishbowl of keys sits within easy swipe of a chandelier-swinging pickpocket monkey, while right beside it a Lead-Lined Wall Safe hides its keys behind a one-way courier slot that rogue scripts can never peek inside. A single-use velvet voucher drops from that safe into the foreground Brass Ticket Guillotine & Red Bell: every exchange slices the spent voucher in half while minting a fresh successor, and feeding any sliced stub back triggers the red fire-bell to lock down the entire ticket family. The bell's tremor rattles the center-right Brass Fence Gate & Velvet Drawer Locks, reminding you that entering the medicine aisle never unlocks a neighbor's private drawer. Finally, on the right-wall cushion sit a Portrait Diplomatic Passport and a Blank Hotel Keycard—never jam a passport into a doorknob slot.",
+      "image_prompt": "Warm architectural gouache and sepia ink editorial illustration of a serene Art Deco malachite-green stone treasury vault with brushed brass fixtures and warm gallery spotlights. Left wall: an open glass fishbowl overflowing with brass keys underneath a mischievous tiny monkey on a chandelier beside a flush lead-lined iron wall safe with a narrow brass mail slot. Foreground: a gleaming brass paper guillotine slicing a velvet ticket in half beneath a large crimson mechanical alarm bell. Center-right: a tall brass garden fence gate enclosing a wall of numbered mahogany apothecary drawers, each with its own tiny brass keyhole. Right wall: a crimson velvet cushion pedestal displaying an open leather portrait passport side by side with a plain blank brass hotel keycard beside an arched doorway. Strictly zero text, no words, no letters, no numbers, no labels, no signage, and no watermarks anywhere in the illustration.",
+      "image_path": null,
+      "audio_path": null,
+      "anchors": [
+        {
+          "id": "r3-a1",
+          "order": 1,
+          "x": 18,
+          "y": 40,
+          "zone": "left-wall",
+          "symbol_title": "Glass Fishbowl vs Lead-Lined Safe",
+          "symbol_icon": "🔐",
+          "symbol_visual": "On the left shelf, an open glass fishbowl heaped with brass keys sits directly beneath a pickpocket monkey swinging from a third-party chandelier, while bolted into the stone beside it sits a lead-lined wall safe with a one-way courier slot that hides every key from probing hands.",
+          "concept_term": "HttpOnly SameSite Cookies vs. localStorage XSS Risk",
+          "concept_detail": "Tokens stored in browser localStorage or sessionStorage are freely readable by any JavaScript running on the origin, meaning a single XSS flaw or compromised third-party script can silently steal long-lived credentials for offline reuse. Storing session handles or refresh tokens in Secure, HttpOnly, SameSite cookies (especially via a Backend-for-Frontend) hides them from JavaScript entirely while mitigating cross-site request forgery.",
+          "mnemonic_bridge": "Any rogue chandelier monkey (injected XSS script) can scoop every key straight out of the open glass fishbowl (localStorage), whereas the lead-lined wall safe (HttpOnly+Secure+SameSite cookie) shields secrets from JavaScript eyes.",
+          "story_link": "Through the wall safe's brass slot drops a fresh velvet voucher, sliding directly onto the cutting bed of the foreground Brass Ticket Guillotine.",
+          "recall_cue": "Why can the chandelier-swinging pickpocket monkey empty the glass fishbowl in one swipe yet fail to grab a single key from the lead-lined wall safe?",
+          "misconception_trap": {
+            "trap": "Keeping JWTs and refresh tokens in localStorage is safer than cookies because cookies are exposed to CSRF while localStorage is immune to browser attacks.",
+            "correction": "Bearer headers from localStorage do avoid ambient cookie CSRF, but localStorage provides zero defense against XSS—any injected script can exfiltrate the raw token permanently. HttpOnly, Secure, SameSite cookies combined with CSRF protections deliver far stronger defense-in-depth.",
+            "quiz_question": "A third-party analytics script on your web app suffers a supply-chain XSS compromise. Where is a user's long-lived session or refresh credential best protected from direct JavaScript theft?",
+            "quiz_options": [
+              "In window.localStorage encoded with Base64",
+              "In window.sessionStorage split across two item keys",
+              "In a Secure, HttpOnly, SameSite=Strict cookie managed by a Backend-for-Frontend so JavaScript cannot read it",
+              "In a JavaScript module closure variable exported to the router"
+            ],
+            "correct_index": 2
+          }
+        },
+        {
+          "id": "r3-a2",
+          "order": 2,
+          "x": 38,
+          "y": 72,
+          "zone": "foreground",
+          "symbol_title": "Brass Ticket Guillotine & Bell",
+          "symbol_icon": "✂️",
+          "symbol_visual": "A gleaming brass paper-guillotine slices each single-use velvet voucher cleanly in half the instant it prints a numbered successor; if anyone ever feeds a previously sliced stub back into the blade slot, a crimson fire-bell erupts overhead and bolts shut every locker belonging to that entire voucher lineage.",
+          "concept_term": "Refresh Token Rotation & Reuse Detection",
+          "concept_detail": "Because short-lived stateless access tokens are difficult to revoke instantly, resilient systems pair them with single-use rotating refresh tokens tracked by token family on the Authorization Server. Each refresh invalidates the previous token and mints a fresh one; if an already-redeemed refresh token is ever replayed, the server treats it as proof of theft, immediately revokes the entire token family, and forces re-authentication.",
+          "mnemonic_bridge": "The guillotine enforces one-time-use rotation, and the crimson fire-bell turns any replay of a sliced stub into an instant burglar alarm that invalidates the attacker's newer successor token too.",
+          "story_link": "Vibrations from the clanging crimson bell rattle the Brass Fence Gate guarding the wall of apothecary drawers in the center-right alcove.",
+          "recall_cue": "What happens the instant a sliced velvet stub is fed back into the brass guillotine, and why must it lock down the entire voucher lineage?",
+          "misconception_trap": {
+            "trap": "When a previously rotated refresh token is replayed, simply rejecting that old token with 401 while leaving the newer token active is enough.",
+            "correction": "If a thief stole R1 and rotated it to R2 first, merely rejecting the legitimate user's retry of R1 leaves the attacker holding a live R2! Reuse detection must revoke R2 and the entire token family immediately.",
+            "quiz_question": "An attacker steals rotating refresh token R1 and exchanges it for R2. Minutes later, the legitimate user's device attempts to refresh using R1. What MUST the Authorization Server do?",
+            "quiz_options": [
+              "Detect R1 reuse as a theft indicator, immediately revoke R2 and the entire token family, and force fresh login",
+              "Reject R1 with 401 while keeping R2 active until its normal expiry",
+              "Re-issue R2 to the legitimate user so both devices stay signed in",
+              "Extend R1 for a 5-minute grace window without auditing the replay"
+            ],
+            "correct_index": 0
+          }
+        },
+        {
+          "id": "r3-a3",
+          "order": 3,
+          "x": 62,
+          "y": 34,
+          "zone": "center-right",
+          "symbol_title": "Brass Fence & Drawer Locks",
+          "symbol_icon": "🗄️",
+          "symbol_visual": "A tall brass fence encloses an entire wall of numbered mahogany apothecary drawers: a broad metal gate pass lets a visiting courier step inside the medicine aisle, yet each individual mahogany drawer still guards its own tiny owner-keyhole that refuses to open for another customer's records.",
+          "concept_term": "OAuth Scopes vs. Resource-Level RBAC/Ownership",
+          "concept_detail": "OAuth scopes (such as invoices:read or docs:write) define coarse delegated boundaries for what categories of action a Client app may attempt on a user's behalf. Scopes never replace backend RBAC, ABAC, or object-ownership authorization inside the Resource Server; every endpoint must still verify that the authenticated subject (sub) actually owns or has role permission for the requested resource ID.",
+          "mnemonic_bridge": "The fence-gate tag (OAuth scope) merely admits the courier into the invoice aisle; the individual drawer keyhole (object-level ownership check) guarantees the courier can open only their own customer's drawer, not a neighbor's.",
+          "story_link": "Dangling from the brass handle of the last mahogany drawer is a crimson bookmark pointing toward the Velvet Cushion holding two contrasting cards on the right wall.",
+          "recall_cue": "Why does holding a valid brass aisle-gate tag still fail to open a neighboring customer's mahogany apothecary drawer?",
+          "misconception_trap": {
+            "trap": "Verifying that a valid JWT includes scope='orders:read' is sufficient authorization before serving GET /api/orders/:orderId.",
+            "correction": "Checking only the scope leaves a classic Broken Object Level Authorization (IDOR/BOLA) hole where any caller with orders:read can enumerate every other user's order IDs. Always combine scope validation with subject ownership or tenant policy checks.",
+            "quiz_question": "An endpoint GET /api/records/{id} checks JWT signature, exp, aud, and verifies scope includes records:read, then runs SELECT * FROM records WHERE id = :id. Which severe vulnerability remains?",
+            "quiz_options": [
+              "Algorithm confusion between RS256 and HS256",
+              "Login CSRF due to a missing state parameter",
+              "Missing PKCE verification inside the database layer",
+              "Broken Object Level Authorization (IDOR): any authenticated user whose token carries records:read can fetch other users' records because ownership is never enforced"
+            ],
+            "correct_index": 3
+          }
+        },
+        {
+          "id": "r3-a4",
+          "order": 4,
+          "x": 84,
+          "y": 62,
+          "zone": "right-wall",
+          "symbol_title": "Portrait Passport vs Blank Keycard",
+          "symbol_icon": "🛂",
+          "symbol_visual": "Resting side by side on a crimson velvet cushion by the exit arch are two distinct items: an embossed leather diplomatic passport displaying a crisp portrait photograph meant strictly for the front-desk clerk to inspect, and a plain unlabeled brass hotel keycard with no portrait at all that opens only specific suite doors.",
+          "concept_term": "OIDC ID Token (AuthN) vs. OAuth Access Token (AuthZ)",
+          "concept_detail": "OAuth 2.0 handles delegated authorization rather than user login; OpenID Connect (OIDC) adds authentication via the ID Token—a JWT (with sub, iss, aud=client_id, and nonce) intended exclusively for the Client to verify who signed in. Access Tokens are minted for Resource Servers (APIs) and may even be opaque; Clients must never treat an Access Token as proof of identity, nor send an ID Token as a Bearer token to call backend APIs.",
+          "mnemonic_bridge": "The portrait passport (OIDC ID Token) proves WHO is standing at the Client's reception desk, while the blank hotel keycard (OAuth Access Token) tells API doors WHAT rooms may be unlocked—never jam a leather passport into a doorknob slot.",
+          "story_link": "Slipping the portrait passport into your coat and tapping the brass hotel keycard against the exit latch, you step back into the Diplomatic Lobby ready to recall the entire embassy end to end.",
+          "recall_cue": "Why must you never jam the leather portrait passport into a hotel doorknob slot, nor treat a blank brass keycard as proof of who is standing in front of you?",
+          "misconception_trap": {
+            "trap": "Because both tokens are JWTs returned together from the token endpoint, a frontend can attach the OIDC ID Token as Authorization: Bearer to call backend REST APIs.",
+            "correction": "An ID Token's aud claim identifies the Client app, not the backend API, and it carries no API access scopes. Resource Servers must accept only Access Tokens audienced and scoped for that API while Clients consume ID Tokens solely to establish user identity.",
+            "quiz_question": "A frontend developer notices the OIDC ID Token already contains the user's email and display name, so they pass it in Authorization: Bearer <id_token> when calling the backend Billing API. Why should code review block this?",
+            "quiz_options": [
+              "OIDC ID Tokens cannot be transmitted over TLS 1.3 headers",
+              "ID Tokens are issued for the Client (aud = client_id) to prove authentication, not to authorize API calls; backend APIs must validate Access Tokens audienced and scoped for that API",
+              "ID Tokens lack an exp timestamp and never expire",
+              "OAuth 2.0 forbids Resource Servers from accepting JWT-formatted access tokens"
+            ],
+            "correct_index": 1
+          }
+        }
+      ]
+    }
+  ]
+}
